@@ -1,0 +1,1526 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小小投資家｜持股組合與資產配置（直到 75 歲）</title>
+<style>
+:root{
+  --ink:#172b4d;--muted:#64748b;--blue:#3267d6;--paper:#f4f7fb;--line:#e3eaf3;
+  --rise:#c3483d;--fall:#148353;--risebg:#fdecec;--fallbg:#e9f8f1;
+  --card:#ffffff;--shadow:0 5px 16px #20365408;
+  --gold:#e3a008;--house:#8e44ad;--car:#1d6f42;--loan:#c0392b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-rounded,"Noto Sans TC",system-ui,sans-serif}
+.wrap{max-width:1200px;margin:auto;padding:28px 20px 120px}
+.hero{background:linear-gradient(125deg,#183e77,#367bdb);color:white;padding:28px 32px;border-radius:24px;display:flex;justify-content:space-between;align-items:center;gap:20px;box-shadow:0 12px 30px #193d7625;flex-wrap:wrap}
+.hero h1{font-size:clamp(26px,4vw,40px);margin:2px 0 8px}
+.hero p{margin:0;color:#e1edff;font-size:15px;max-width:650px}
+.badge{border:1px solid #ffffff55;padding:10px 15px;border-radius:99px;white-space:nowrap;font-weight:700;background:rgba(255,255,255,.12)}
+.tabs{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;margin:20px 0 24px;box-shadow:var(--shadow);overflow-x:auto}
+.tab{flex:0 0 auto;padding:10px 18px;border:none;border-radius:10px;background:transparent;color:var(--muted);font-weight:800;cursor:pointer;transition:.2s;white-space:nowrap}
+.tab.active{background:var(--blue);color:#fff}
+.tab:hover:not(.active){background:#f4f7fb;color:var(--ink)}
+.dash{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 24px;max-width:1150px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.stat small{display:block;color:var(--muted);font-weight:700;font-size:13px}
+.stat strong{font-size:25px;display:block;margin-top:5px}
+.stat.cash strong{color:#1d6f42}
+.stat.stock strong{color:#155e75}
+.stat.house strong{color:var(--house)}
+.stat.car strong{color:var(--car)}
+.stat.total strong{color:#1d3557;font-size:28px}
+.stat.pnl.rise strong{color:var(--rise)}
+.stat.pnl.fall strong{color:var(--fall)}
+.stat.satis strong{color:var(--gold)}
+.stat.loan strong{color:var(--loan)}
+.progressbox{margin-bottom:18px}
+.progressline{display:flex;justify-content:space-between;color:var(--muted);font-weight:700;font-size:14px}
+.track{height:9px;background:#e7edf5;border-radius:20px;margin-top:8px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#4bcf9a,#4592ed);width:0;transition:.3s}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(340px,.95fr);gap:24px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.cardhead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.ticker{font-weight:800;color:var(--blue);background:#edf3ff;padding:7px 12px;border-radius:10px}
+.title{font-size:22px;line-height:1.25;margin:0 0 10px}
+.company{color:var(--muted);font-weight:700;font-size:14px}
+.sectiontitle{font-size:16px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:middle}
+th{background:#f4f7fb;color:var(--muted);font-weight:800;position:sticky;top:0;z-index:2;white-space:nowrap}
+tr:hover{background:#f9fbff}
+.market-row td{vertical-align:middle}
+.stock-cell{display:flex;flex-direction:column;gap:2px}
+.stock-cell strong{font-size:14px}
+.ticker-tag{font-size:11px;color:var(--muted);font-weight:700}
+.price{font-weight:800;color:var(--ink);font-size:14px}
+.change{font-weight:800;font-size:13px}
+.change.rise{color:var(--rise)}
+.change.fall{color:var(--fall)}
+.rise{color:var(--rise);font-weight:800}
+.fall{color:var(--fall);font-weight:800}
+.holding{color:var(--muted)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.trade-input{display:flex;gap:5px;align-items:center}
+.trade-input input{width:62px;padding:5px 8px;border:1px solid #ccd7e5;border-radius:8px;font:inherit}
+.trade-cost{font-size:12px;font-weight:800;min-width:70px;text-align:right}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:9px;padding:7px 12px;font:inherit;font-weight:800;cursor:pointer;transition:.15s;white-space:nowrap;font-size:13px}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.primary{background:var(--blue);color:white}
+.secondary{background:#eef2f7;color:var(--ink)}
+.success{background:var(--rise);color:#fff}
+.danger{background:#fff0ed;color:#bc483a;text-decoration:none}
+.buy-sm{background:#e3f2fd;color:#155e75;border:1px solid #bcd7f5}
+.sell-sm{background:#fdecec;color:#bc483a;border:1px solid #f5c9c9}
+.buy-sm:hover{background:#cbe6ff}
+.sell-sm:hover{background:#fbc9c9}
+.house-btn{background:#ede7f6;color:var(--house);border:1px solid #b39ddb}
+.house-btn:hover{background:#d1c4e9}
+.car-btn{background:#e8f5e9;color:var(--car);border:1px solid #a5d6a7}
+.car-btn:hover{background:#c8e6c9}
+.empty{color:var(--muted);text-align:center;padding:30px;font-size:15px}
+.hint{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.5}
+.rule{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.55}
+.rule:last-child{border:0}
+.history{margin-top:14px;max-height:220px;overflow-y:auto}
+.historyitem{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.historyitem small{color:var(--muted)}
+.chartpanel{margin-top:14px;padding-top:8px;border-top:1px solid var(--line)}
+.chartpanel h3{margin:0 0 6px;font-size:15px}
+#assetChart,#satisChart{width:100%;height:auto;display:block;margin-top:8px;background:#fff;border-radius:12px}
+.chartArea{fill:#3267d61a}
+.chartGrid{stroke:#e3eaf3;stroke-width:1}
+.chartLine{fill:none;stroke:#3267d6;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.chartDot{fill:#3267d6;stroke:#fff;stroke-width:1.5}
+.satisArea{fill:#e3a00822}
+.satisLine{fill:none;stroke:#e3a008;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.satisDot{fill:#e3a008;stroke:#fff;stroke-width:1.5}
+.chartLegend{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.footer{color:var(--muted);font-size:12px;margin-top:22px;line-height:1.7}
+.overlay{position:fixed;inset:0;background:#102646aa;display:none;place-items:center;padding:20px;z-index:50}
+.modal{background:var(--card);border-radius:22px;max-width:560px;width:100%;padding:28px;text-align:center;max-height:92vh;overflow-y:auto}
+.modal h2{margin:0 0 10px}
+.resultgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.resultgrid div{background:#f5f8fc;padding:14px;border-radius:12px}
+.resultgrid small{display:block;color:var(--muted);font-size:12px}
+.resultgrid strong{font-size:20px;display:block;margin-top:6px}
+.buttons{margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.priceBadge{font-size:11px;padding:2px 7px;border-radius:10px;border:1px solid #ccd7e5;margin-left:6px}
+.priceBadge.rise{color:var(--rise);border-color:#f5c9c9;background:var(--risebg)}
+.priceBadge.fall{color:var(--fall);border-color:#bfe3ce;background:var(--fallbg)}
+.market-atmosphere{background:#fff8e8;border:1px solid #e3d5a5;border-radius:14px;padding:14px 18px;margin:14px 0;display:flex;align-items:center;gap:12px;font-size:14px}
+.atmo-icon{font-size:20px}
+.atmo-text{color:#8a6d1b;font-weight:700}
+.round-transition{margin:10px 0;padding:14px;border-radius:12px;background:#e3f2fd;border:1px solid #bcd7f5;color:#155e75;font-weight:800;text-align:center;display:none;animation:slideIn .4s ease}
+@keyframes slideIn{from{transform:translateY(-10px);opacity:0}to{transform:translateY(0);opacity:1}}
+details.category-group{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:#fff}
+details.category-group summary{padding:10px 14px;font-weight:800;color:var(--blue);cursor:pointer;outline:none;list-style:none;background:#f4f7fb}
+details.category-group summary::-webkit-details-marker{display:none}
+details.category-group summary::after{content:" ▸";float:right;color:var(--muted)}
+details.category-group[open] summary::after{content:" ▾";float:right}
+.info-icon{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid var(--blue);color:var(--blue);font-size:12px;text-align:center;line-height:16px;cursor:pointer;user-select:none;margin-left:6px;flex-shrink:0}
+.info-icon:hover{background:var(--blue);color:#fff}
+.info-card{background:#f0f7ff;border:1px solid #bcd7f5;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#334155;line-height:1.5;margin-top:6px}
+.sentiment{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;white-space:nowrap}
+.sentiment.bullish{color:var(--rise)}
+.sentiment.bearish{color:var(--fall)}
+.sentiment.neutral{color:var(--muted)}
+.slider-row{display:flex;align-items:center;gap:12px;margin:10px 0;padding:12px;background:#f4f7fb;border-radius:10px;flex-wrap:wrap}
+.slider-row label{font-size:13px;font-weight:700;min-width:110px}
+input[type=range]{flex:1;accent-color:var(--blue);min-width:120px}
+.slider-value{font-variant-numeric:tabular-nums;font-weight:800;min-width:60px;color:var(--ink)}
+#spendingSatisPreview{font-size:12px;color:var(--muted);font-weight:600;white-space:normal;line-height:1.4;margin-left:4px}
+.satisfaction-box{display:flex;align-items:center;gap:10px;}
+.satis-bar{flex:1;height:8px;background:#e7edf5;border-radius:4px;overflow:hidden}
+.satis-fill{height:100%;background:linear-gradient(90deg,#c3483d,#e3a008,#148353);width:50%;transition:.3s}
+.satis-text{font-size:13px;font-weight:700;min-width:70px;text-align:right}
+/* 購買方案 */
+.pay-option{display:flex;align-items:center;gap:6px;margin:4px 0;padding:8px;border:1px solid #e7edf5;border-radius:8px;background:#fafafa;cursor:pointer}
+.pay-option:hover{background:#f0f4f8;border-color:#bcd7f5}
+.pay-option input{width:16px;height:16px;accent-color:var(--blue)}
+.pay-option label{font-size:13px;cursor:pointer}
+.pay-option .down{font-size:12px;color:var(--muted);margin-left:auto;text-align:right}
+.pay-option.selected{border-color:var(--blue);background:#e3f2fd}
+.pay-option.disabled{opacity:.5;filter:grayscale(.5);cursor:not-allowed}
+/* 資產卡片 */
+.prop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:12px}
+.prop-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;position:relative}
+.prop-card h4{margin:0 0 6px;font-size:15px}
+.prop-card .priceBig{font-size:20px;font-weight:900;color:var(--ink);margin:2px 0}
+.prop-card .down{font-size:12px;color:var(--muted)}
+.prop-card .monthly{font-size:13px;font-weight:800;color:var(--loan)}
+.prop-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.prop-actions .btn{flex:1;min-width:90px;justify-content:center}
+/* 非阻塞通知條 */
+.toast-msg{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#172b4d;color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:14px;box-shadow:0 10px 25px #10264640;opacity:0;pointer-events:none;transition:all .25s ease;z-index:100;max-width:90vw;text-align:center}
+.toast-msg.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast-msg.error{background:#c3483d}
+.toast-msg.success{background:#148353}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.dash{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.dash{grid-template-columns:1fr}.stat strong{font-size:20px}.tabs{overflow-x:auto}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+<div>
+<div style="font-size:14px;opacity:.9">🎒 持股組合與資產配置・不限回合（每 2 回合 1 個月，直到 75 歲）</div>
+<h1>小小投資家</h1>
+<p>每支股票每回合（15 天）開盤會隨機漲跌，長期整體趨勢上漲。你可以每回合決定買進或賣出股數（現貨交易），並可跨頁面購買房子與車子，建立完整資產組合。</p>
+</div>
+<div class="badge">🪙 起始現金 NT$ 1,500,000</div>
+</header>
+
+<!-- 標籤頁 -->
+<div class="tabs">
+<button type="button" class="tab active" id="tab-invest" onclick="switchTab('invest','tab-invest','tab-prop')">📈 投資組合</button>
+<button type="button" class="tab" id="tab-prop" onclick="switchTab('prop','tab-prop','tab-invest')">🏠 買房買車</button>
+</div>
+
+<div class="market-atmosphere" id="marketAtmosphere">
+<span class="atmo-icon">📢</span>
+<span class="atmo-text" id="atmoText">準備開始，尚未產生本回合市場氣氛。</span>
+</div>
+
+<section class="dash">
+<div class="stat cash"><small>🏦 銀行餘額（可用現金）</small><strong id="balCash">$1,500,000</strong></div>
+<div class="stat stock"><small>📈 股市資產（持股市值）</small><strong id="balStock">$0</strong></div>
+<div class="stat house"><small>🏠 房地產資產</small><strong id="balHouse">$0</strong></div>
+<div class="stat car"><small>🚗 車輛資產</small><strong id="balCar">$0</strong></div>
+<div class="stat total"><small>💰 總資產</small><strong id="balTotal">$1,500,000</strong></div>
+<div class="stat pnl" id="pnlStat"><small>📊 股市投資損益</small><strong id="pnl">$0</strong></div>
+<div class="stat satis"><small>😊 滿足感指數</small><strong id="satis">100%</strong></div>
+<div class="stat loan"><small>💳 未償還貸款</small><strong id="balLoan">$0</strong></div>
+</section>
+
+<div class="progressbox">
+<div class="progressline"><span id="roundlabel">準備開始</span><span id="poollabel">題庫 18 支・每回合皆可交易</span></div>
+<div class="track"><div class="fill" id="fill"></div></div>
+</div>
+
+<section class="layout">
+<!-- 投資頁面 -->
+<article class="panel" id="page-invest">
+<div class="cardhead"><span class="ticker" id="roundTag">第 1 回合（23 歲 0 個月）</span><span id="marketStatus" class="company">行情已更新</span></div>
+<h2 class="title" id="gameTitle">持股組合與交易</h2>
+<div class="company" id="gameSub">左側為你目前持股明細（可直接下單）；右側（下方）為依類別分組的全部可交易標的。</div>
+
+<h3 class="sectiontitle">📋 持股明細</h3>
+<div style="overflow-x:auto;border:1px solid var(--line);border-radius:12px;max-height:340px;">
+<table id="portfolioTable">
+<thead>
+<tr>
+<th style="width:14%">代號</th><th>名稱</th><th style="width:13%">持有股數</th><th style="width:15%">平均成本</th><th style="width:13%">當前價</th><th style="width:14%">市值</th><th style="width:14%">損益值</th><th style="width:13%">損益%</th><th style="width:22%">操作</th>
+</tr>
+</thead>
+<tbody id="portfolioBody"></tbody>
+</table>
+</div>
+<div class="hint" id="portfolioHint">尚未持有任何股票。請在下方分類標的中買進，或在持股列表中加碼／減倉。</div>
+
+<div id="roundTransition" class="round-transition"></div>
+
+<h3 class="sectiontitle" style="margin-top:22px">🏪 可交易標的（依類別分組）</h3>
+<p class="hint">ⓘ 點開可查看公司業務；📈📉 為該回合市場對該公司的多空情緒（利多紅、利空綠）。分類展開/收合由你手動控制，下單後不會自動關閉。</p>
+<div id="marketGroups"></div>
+
+<div class="decision" style="margin-top:22px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+<button type="button" class="btn secondary" onclick="resetGame();startGame()">重新開始</button>
+<button type="button" class="btn danger" onclick="manualSettle()">提前結算</button>
+<button type="button" class="btn primary" onclick="nextRound()">下一回合 →</button>
+</div>
+</article>
+
+<!-- 買房買車頁面 -->
+<article class="panel" id="page-prop" style="display:none">
+<h2 class="title">🏠 購買房地產與車輛</h2>
+<p class="hint">房價與車價每回合會隨市場氣氛波動（±10% 以內）。貸款每兩回合（發薪日）自動扣款。買房後每月省下 $10,000 房租；房屋與車輛持有期間將依市場折舊率計算殘值。</p>
+
+<div id="propNotice" class="round-transition"></div>
+
+<h3 class="sectiontitle">🏡 可購買房屋（全數列表）</h3>
+<div id="houseList" class="prop-grid">
+<div class="hint">載入中…</div>
+</div>
+
+<h3 class="sectiontitle" style="margin-top:22px">🚗 可購買車輛（全數列表）</h3>
+<p class="hint">從國產經濟型到進口豪車，皆可選擇全額付款或分期貸款。</p>
+<div id="carList" class="prop-grid">
+<div class="hint">載入中…</div>
+</div>
+
+<h3 class="sectiontitle" style="margin-top:22px">📋 我的資產</h3>
+<div id="myAssets" style="overflow-x:auto;border:1px solid var(--line);border-radius:12px;">
+<table>
+<thead><tr><th>資產</th><th>類型</th><th>買入價格</th><th>現值</th><th>累計折舊率</th><th>貸款餘額</th><th>每兩回合還款</th><th>操作</th></tr></thead>
+<tbody id="myAssetBody"></tbody>
+</table>
+</div>
+<div class="decision" style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+<button type="button" class="btn secondary" onclick="refreshPropPage()">重新整理行情</button>
+<button type="button" class="btn secondary" onclick="resetGame();startGame()">重新開始</button>
+<button type="button" class="btn danger" onclick="manualSettle()">提前結算</button>
+<button type="button" class="btn primary" onclick="nextRound()">下一回合 →</button>
+</div>
+</article>
+
+<aside class="panel aside">
+<h3 style="margin-top:0">🧠 本局紀錄</h3>
+<div id="history" class="history">
+<div class="hint">開始遊戲後，每回合結算紀錄會顯示在這裡。</div>
+</div>
+
+<div class="chartpanel">
+<h3>📈 總資產成長</h3>
+<div class="hint">每回合結算後的總資產（現金＋股市＋房地產＋車輛－貸款）</div>
+<svg id="assetChart" viewBox="0 0 520 200" role="img" aria-label="資產成長折線圖"></svg>
+<div class="chartLegend"><span>🪙 總資產（元）</span><span id="chartRoundLabel">尚未開始</span></div>
+</div>
+
+<div class="rule">
+<b>① 現金與股票</b><br>銀行餘額用於買進；股市資產＝持股數 × 當前價。總資產＝現金＋股市＋房地產＋車輛－未償還貸款。
+</div>
+<div class="rule">
+<b>② 薪水與開銷</b><br>每兩回合（一個月）發薪 NT$ 50,000，並從銀行餘額扣除日常開銷與貸款還款。買房後每月省下 $10,000 房租。
+</div>
+<div class="slider-row">
+<label>每月日常開銷</label>
+<input type="range" id="spendingSlider" min="10000" max="30000" step="1000" value="20000" oninput="updateSpending(this.value)">
+<span class="slider-value" id="spendingValue">$20,000</span>
+<span id="spendingSatisPreview" class="slider-value" style="color:var(--muted);font-weight:600;white-space:normal;line-height:1.4;margin-left:4px"></span>
+</div>
+<div class="satisfaction-box" style="display:flex;align-items:center;gap:10px;">
+<span class="satis-text" id="satisLabel">當前滿足感 100%</span>
+<div class="satis-bar" style="flex:1"><div class="satis-fill" id="satisFill"></div></div>
+<span class="satis-text" id="satisCurrent">100%</span>
+</div>
+<div class="hint" style="font-size:12px">花 $25,000 → 滿足感＋20%；花 $17,500 → 不變；花 $15,000 → 滿足感－20%。</div>
+
+<div class="chartpanel" style="margin-top:12px">
+<h3>😊 生活滿足度趨勢</h3>
+<div class="hint">每回合結算後的生活滿足度變化（0%～100%）</div>
+<svg id="satisChart" viewBox="0 0 520 150" role="img" aria-label="生活滿足度折線圖"></svg>
+<div class="chartLegend"><span>😊 滿足感（%）</span><span id="satisChartLabel">尚未開始</span></div>
+</div>
+
+<div class="rule">
+<b>③ 每回合漲跌</b><br>每支股票每回合（15 天）開盤時會以題庫基礎價為基準，依該股票波動率隨機漲跌，並帶有長期上漲趨勢。房價也會隨市場氣氛波動（±10% 以內）。
+</div>
+<div class="rule">
+<b>④ 現貨交易</b><br>只能用現有現金買進，不能融資；賣出不能超過持有股數。不計手續費、稅金與股利。
+</div>
+<div class="hint">台灣股市慣例：紅色＝漲/利多，綠色＝跌/利空。</div>
+</aside>
+</section>
+
+<div class="footer">教育用途模擬遊戲，行情為系統隨機生成（非真實股價），不代表真實或未來走勢，也不是投資建議。</div>
+</main>
+
+<div id="toastMsg" class="toast-msg"></div>
+
+<div class="overlay" id="overlay"><div class="modal">
+<h2 id="resultTitle">🏁 結算報告</h2>
+<p id="resultSummary"></p>
+<div id="resultDetail" style="text-align:left;margin:18px 0;max-height:340px;overflow-y:auto"></div>
+<div class="resultgrid" id="finalGrid"></div>
+<div class="buttons">
+<button type="button" class="btn primary" onclick="resetGame();startGame()">再玩一次</button>
+<button type="button" class="btn secondary" id="closeModalBtn" onclick="closeModal()">關閉</button>
+</div>
+</div></div>
+
+<script>
+/* ==================== 股票題庫 ==================== */
+const cards=[
+{n:"元大台灣50",t:"0050",basePrice:90,category:"ETF",volatility:0.08,
+ info:"元大台灣50是台灣規模最大、最具代表性的市值型 ETF，成分股皆為台灣市值前 50 大上市巨頭，適合追求長期穩健、隨台股大盤成長的投資人。",
+ news:"元大台灣50是台灣規模最大、最具代表性的市值型 ETF。",
+ fund:"ETF 分散持有 50 家大型公司，仍會受整體股市漲跌影響。"},
+{n:"台積電",t:"2330",basePrice:2150,category:"半導體",volatility:0.10,
+ info:"台積電是全球半導體晶圓代工龍頭，市占率超過六成，也是台股與全球 AI 算力基礎設施的核心代表，客戶涵蓋輝達、蘋果、AMD 等。",
+ news:"台積電是全球半導體晶圓代工龍頭，市占率超過六成。",
+ fund:"單季 EPS 和營收可作為基本面線索；外資目標價是預估，不保證股價到達。"},
+{n:"聯發科",t:"2454",basePrice:4500,category:"半導體",volatility:0.30,
+ info:"聯發科是台灣龍頭 IC 設計公司，以手機旗艦晶片天璣系列聞名，近年積極布局雲端客製化晶片與車用電子，波動較大，屬於市場上的「瘦子股」。",
+ news:"聯發科是台灣龍頭 IC 設計公司，以手機旗艦晶片天璣系列聞名。",
+ fund:"熱門題材和外資上調目標價令市場情緒亢奮，但訂單傳聞仍有不確定性。"},
+{n:"國巨*",t:"2327",basePrice:1050,category:"被動元件與材料",volatility:0.20,
+ info:"國巨是全球被動元件大廠，在全球晶片電阻與鉭質電容市占率高居全球第一，受 AI 伺服器高功耗影響，高階電感及電容需求成長。",
+ news:"國巨是全球被動元件大廠，在全球晶片電阻與鉭質電容市占率高居全球第一。",
+ fund:"社群熱度與「天天喊進」反映追逐情緒；需求和實際用量才是基本面驗證。"},
+{n:"欣興",t:"3037",basePrice:750,category:"被動元件與材料",volatility:0.20,
+ info:"欣興是全球高階載板製造商，致力於提供高效能運算、AI 伺服器所需的 ABF 載板及多層板，為輝達等全球晶片巨頭的重要供應商。",
+ news:"欣興是全球高階載板製造商，致力於提供高效能運算、AI 伺服器所需的 ABF 載板。",
+ fund:"散戶恐慌與法人承接呈現不同市場情緒；基本面要看爭議影響範圍、訂單與公司說明。"},
+{n:"長榮",t:"2603",category:"航運與航空",volatility:0.12,basePrice:220,
+ info:"長榮是台灣貨櫃航運龍頭、貨櫃三雄之首，也是全球前十大貨櫃航運公司之一，核心業務以歐美遠洋航線為主。",
+ news:"長榮是台灣貨櫃航運龍頭、貨櫃三雄之首，核心業務以歐美遠洋航線為主。",
+ fund:"避險買盤與旺季期待推升情緒。高殖利率是參考資訊，股息可能變動，運價也有景氣循環。"},
+{n:"旺宏",t:"2337",basePrice:150,category:"半導體",volatility:0.18,
+ info:"旺宏是全球非揮發性記憶體（NOR Flash 與 ROM）大廠，產品廣泛應用於遊戲機、車用電子、工業控制與 AI 伺服器引導晶片。",
+ news:"旺宏是全球非揮發性記憶體（NOR Flash 與 ROM）大廠。",
+ fund:"市場樂觀與高目標價不代表需求已實現。看報價、產能利用率和實際財報。"},
+{n:"富邦金",t:"2881",basePrice:120,category:"金融",volatility:0.10,
+ info:"富邦金控是台灣獲利能力最強的金融巨頭之一，旗下擁有富邦人壽、台北富邦銀行、富邦證券及富邦產險等子公司。",
+ news:"富邦金控是台灣獲利能力最強的金融巨頭之一，旗下擁有富邦人壽、台北富邦銀行等。",
+ fund:"市場尋找穩健標的、外資與 ETF 買盤偏多。基本面留意壽險投資獲利與銀行利息收入。"},
+{n:"國泰金",t:"2882",basePrice:110,category:"金融",volatility:0.10,
+ info:"國泰金是台灣資產規模最大的金融巨頭，旗下擁有國泰人壽、國泰世華銀行、國泰證券等子公司。",
+ news:"國泰金是台灣資產規模最大的金融巨頭，旗下擁有國泰人壽、國泰世華銀行等。",
+ fund:"避險需求支撐情緒，但利率與債券殖利率波動牽動壽險淨值，抗跌不等於上漲。"},
+{n:"台光電",t:"2383",basePrice:2200,category:"被動元件與材料",volatility:0.18,
+ info:"台光電是全球銅箔基板（CCL）龍頭大廠，尤其在 AI 伺服器與 800G 高階交換器所需的高頻高速 CCL 領域享有高市占率。",
+ news:"台光電是全球銅箔基板（CCL）龍頭大廠，尤其在 AI 伺服器與 800G 高階交換器所需的高頻高速 CCL 領域。",
+ fund:"群組高目標價呈現追捧情緒；基本面要看產能、訂單、營收和毛利率。"},
+{n:"廣達",t:"2382",basePrice:320,category:"組裝與 EMS",volatility:0.15,
+ info:"廣達是全球筆記型電腦代工大廠，近年成功轉型為全球雲端資料中心與 AI 伺服器核心供應商，為微軟、Google、亞馬遜等提供高階機櫃組裝。",
+ news:"廣達是全球筆記型電腦代工大廠，近年成功轉型為全球雲端資料中心與 AI 伺服器核心供應商。",
+ fund:"「不買會後悔」是市場情緒，不是營收證據。比較公司展望與市場原先期待。"},
+{n:"鴻海",t:"2317",basePrice:220,category:"組裝與 EMS",volatility:0.12,
+ info:"鴻海是全球最大的電子代工服務（EMS）巨頭，近年積極轉型布局 AI 伺服器、電動車與機器人領域，是輝達新一代 AI 伺服器機櫃的最大組裝合作夥伴。",
+ news:"鴻海是全球最大的電子代工服務（EMS）巨頭，近年積極轉型布局 AI 伺服器、電動車與機器人領域。",
+ fund:"營收創高提供基本面訊號，也應留意獲利與本益比。"},
+{n:"奇鋐",t:"3017",basePrice:2450,category:"組裝與 EMS",volatility:0.20,
+ info:"奇鋐是全球 PC 與伺服器散熱解決方案大廠，近年積極布局 AI 伺服器 3D VC 與水冷散熱模組，並成功打入輝達核心供應鏈。",
+ news:"奇鋐是全球 PC 與伺服器散熱解決方案大廠，近年積極布局 AI 伺服器 3D VC 與水冷散熱模組。",
+ fund:"認證遞延是市場傳聞，公司澄清後仍應追蹤營收與季報。"},
+{n:"世芯-KY",t:"3661",basePrice:3400,category:"IC 設計",volatility:0.20,
+ info:"世芯-KY 是全球領先的特殊應用積體電路（ASIC）與系統單晶片（SoC）設計服務大廠，客戶涵蓋北美雲端服務巨頭與國際 AI 晶片新創。",
+ news:"世芯-KY 是全球領先的特殊應用積體電路（ASIC）與系統單晶片（SoC）設計服務大廠。",
+ fund:"營收與單月 EPS 是基本面數字，還要追蹤客戶專案是否延續。"},
+{n:"華城",t:"1519",basePrice:550,category:"重電",volatility:0.15,
+ info:"華城是台灣重電設備領導廠商，核心產品為高壓變壓器與配電盤，是台灣少數具備外銷超高壓變壓器至美國電力公司的實績廠商。",
+ news:"華城是台灣重電設備領導廠商，核心產品為高壓變壓器與配電盤。",
+ fund:"多空論戰反映情緒分歧。訂單滿載是基本面線索，仍須考量政策、估值及套牢賣壓。"},
+{n:"聯電",t:"2303",basePrice:110,category:"半導體",volatility:0.15,
+ info:"聯電是全球前四大晶圓代工廠，專注於成熟製程與特殊製程（如車用電子、面板驅動 IC、電源管理晶片等）。",
+ news:"聯電是全球前四大晶圓代工廠，專注於成熟製程與特殊製程。",
+ fund:"半導體族群熱度高，但成熟製程仍要看產能與價格競爭。"},
+{n:"藥華藥",t:"6446",basePrice:1250,category:"生技",volatility:0.25,
+ info:"藥華藥是台灣生技新藥指標大廠，核心產品為治療真性紅血球增多症（PV）的新藥，已取得美國 FDA 藥證並正式進入獲利爆發期。",
+ news:"藥華藥是台灣生技新藥指標大廠，核心產品為治療真性紅血球增多症（PV）的新藥。",
+ fund:"營收成長和既有藥品銷售可觀察；生技股還有藥證與新適應症審查風險。"},
+{n:"長榮航",t:"2618",basePrice:43,category:"航運與航空",volatility:0.15,
+ info:"長榮航是台灣主要國際航空公司之一，航線遍及歐美亞各大城市，兼具客運與貨運雙引擎，受惠於賞楓季與電商急單。",
+ news:"長榮航是台灣主要國際航空公司之一，航線遍及歐美亞各大城市，兼具客運與貨運雙引擎。",
+ fund:"市場看旺旺季與法人買盤偏多。基本面可看載客率、貨運價格與燃油成本。"}
+];
+
+const marketAtmospheres=[
+{text:"全球 AI 投資熱潮延續，半導體與伺服器族群受關注，市場情緒偏樂觀。",bias:"bullish"},
+{text:"美國聯準會利率決議臨近，市場觀望情緒濃厚，成交量有所萎縮。",bias:"neutral"},
+{text:"地緣政治緊張，資金傾向避險，航運與金融股相對受青睞。",bias:"neutral"},
+{text:"台股大盤創高，散戶買盤活絡，投資情緒普遍樂觀。",bias:"bullish"},
+{text:"中國經濟數據疲軟，出口相關股受壓，市場多空分歧較大。",bias:"bearish"},
+{text:"原油價格波動，航運與航空股成交活絡，燃油成本成為關注焦點。",bias:"neutral"},
+{text:"半導體設備廠訂單回溫，相關材料股受注目，供應鏈情緒回升。",bias:"bullish"},
+{text:"生技新藥審議結果未定，生技股波動加大，投資人審慎觀望。",bias:"neutral"}
+];
+
+const messagePools = {
+  ETF: {
+    bullish: ['大盤創新高，資金流入市值型 ETF','三大法人買超，ETF 持股市值成長','台股領漲亞洲，市場情緒樂觀','外資加碼台灣股票，ETF 受益'],
+    bearish: ['大盤回檔，ETF 市值縮減','三大法人賣超，市場資金撤出','地緣政治不安，避險資金流出','大盤漲幅過大，面臨獲利了結'],
+    neutral: ['大盤橫盤整理，ETF 成交清淡','多空雙方持平，市場觀望','缺乏新鮮催化劑，指數小幅波動']
+  },
+  半導體: {
+    bullish: ['三大法人大買，資金大幅流入','法人調高目標價，買盤積極','新製程訂單滿載，前景看好','大戶資金流入，多頭氣勢盛行'],
+    bearish: ['三大法人大賣，資金大幅流出','產能過剩疑慮，訂單減少','大戶資金流出，賣壓增加','法人調低目標價，獲利了結'],
+    neutral: ['晶片週期觀望，交投清淡','多空雙方持平，股價小幅整理','缺乏新鮮訊息，市場審慎']
+  },
+  '被動元件與材料': {
+    bullish: ['AI 伺服器需求強勁，材料缺貨','三大法人買超，資金流入','法人調高目標價，業績亮眼','大戶資金流入，多頭氣勢盛行'],
+    bearish: ['三大法人賣超，資金大幅流出','下游修改設計，需求減少','大戶資金流出，賣壓增加','法人調低目標價，獲利了結'],
+    neutral: ['元件需求觀望，交投清淡','多空雙方持平，股價小幅整理','缺乏新鮮訊息，市場審慎']
+  },
+  '航運與航空': {
+    bullish: ['旺季運價上漲，貨櫃艙位搶手','三大法人買超，資金流入','油價回落，燃油成本降低','大戶資金流入，多頭氣勢盛行'],
+    bearish: ['三大法人賣超，資金大幅流出','運價回修，航運股承壓','大戶資金流出，賣壓增加','法人調低目標價，獲利了結'],
+    neutral: ['航運週期觀望，交投清淡','多空雙方持平，股價小幅整理','缺乏新鮮訊息，市場審慎']
+  },
+  金融: {
+    bullish: ['股利政策優於預期，資金流入','三大法人買超，金融股受青睞','壽險獲利亮眼，EPS 成長','大戶資金流入，多頭氣勢盛行'],
+    bearish: ['三大法人賣超，資金大幅流出','利率波動影響壽險淨值','大戶資金流出，賣壓增加','法人調低目標價，獲利了結'],
+    neutral: ['金融股橫盤整理，交投清淡','多空雙方持平，股價小幅整理','缺乏新鮮訊息，市場審慎']
+  },
+  '組裝與 EMS': {
+    bullish: ['AI 伺服器出貨放量，營收創新高','三大法人買超，資金流入','法說會展望樂觀，目標價上調','大戶資金流入，多頭氣勢盛行'],
+    bearish: ['三大法人賣超，資金大幅流出','零組件供應吃緊，出貨節奏受影響','大戶資金流出，賣壓增加','法人調低目標價，獲利了結'],
+    neutral: ['代工週期觀望，交投清淡','多空雙方持平，股價小幅整理','缺乏新鮮訊息，市場審慎']
+  },
+  'IC 設計': {
+    bullish: ['雲端大客戶新訂單，營收爆發','三大法人買超，資金流入','先進製程訂單滿載，毛利率提升','大戶資金流入，多頭氣勢盛行'],
+    bearish: ['三大法人賣超，資金大幅流出','客戶轉單競爭對手，訂單不確定','大戶資金流出，賣壓增加','法人調低目標價，獲利了結'],
+    neutral: ['IC 設計週期觀望，交投清淡','多空雙方持平，股價小幅整理','缺乏新鮮訊息，市場審慎']
+  },
+  重電: {
+    bullish: ['AI 資料中心用電需求，變壓器訂單滿載','三大法人買超，資金流入','美國電網計畫，出口訂單增加','大戶資金流入，多頭氣勢盛行'],
+    bearish: ['三大法人賣超，資金大幅流出','美國政策變數，基建預算存疑','大戶資金流出，賣壓增加','法人調低目標價，獲利了結'],
+    neutral: ['重電週期觀望，交投清淡','多空雙方持平，股價小幅整理','缺乏新鮮訊息，市場審慎']
+  },
+  生技: {
+    bullish: ['新適應症藥證審查進度樂觀','三大法人買超，資金流入','營收年增，新藥銷售亮眼','大戶資金流入，多頭氣勢盛行'],
+    bearish: ['三大法人賣超，資金大幅流出','藥證審查延宕，前景存疑','大戶資金流出，賣壓增加','法人調低目標價，獲利了結'],
+    neutral: ['生技週期觀望，交投清淡','多空雙方持平，股價小幅整理','缺乏新鮮訊息，市場審慎']
+  }
+};
+
+/* ==================== 房地產題庫（全數列表） ==================== */
+const houseStyles=[
+{name:"市中心透天厝",base:12000000,desc:"鄰近捷運站，步行商圈，適合自住或出租。",rooms:3,area:"95 坪",parking:2,loanYears:30,downPct:0.2},
+{name:"新建預售大樓",base:9500000,desc:"現代化建築，社區設施完善，預計明年交屋。",rooms:2,area:"35 坪",parking:1,loanYears:30,downPct:0.2},
+{name:"鄉下老屋翻新",base:5500000,desc:"大坪數老屋，需翻修，適合投資增值。",rooms:4,area:"120 坪",parking:3,loanYears:25,downPct:0.2},
+{name:"近郊透天別墅",base:18000000,desc:"安靜環境，大庭院，適合家庭居住。",rooms:5,area:"150 坪",parking:4,loanYears:30,downPct:0.2},
+{name:"市區小套房",base:4200000,desc:"小戶型，單身或投資客首選，出租需求高。",rooms:1,area:"18 坪",parking:0,loanYears:20,downPct:0.2},
+{name:"海景公寓",base:15000000,desc:"臨海景觀，度假或長期居住皆宜。",rooms:3,area:"80 坪",parking:2,loanYears:30,downPct:0.2},
+];
+
+/* ==================== 車輛題庫（全數列表） ==================== */
+const carStyles=[
+{name:"Toyota Yaris",brand:"Toyota",base:620000,desc:"日系經濟轎車，油耗低，保值率高，適合通勤代步。",loanYears:6,downPct:0.2},
+{name:"Honda City",brand:"Honda",base:750000,desc:"日系小型房車，空間實用，市街代步首選。",loanYears:6,downPct:0.2},
+{name:"Hyundai Elantra",brand:"Hyundai",base:780000,desc:"韓系中級轎車，配備豐富，性價比高。",loanYears:6,downPct:0.2},
+{name:"Mazda3",brand:"Mazda",base:980000,desc:"日系緊湊型轎車，駕駛感佳，內裝精緻。",loanYears:6,downPct:0.2},
+{name:"Toyota Corolla",brand:"Toyota",base:1050000,desc:"日系全球熱銷車款，穩定耐造，二手價值佳。",loanYears:6,downPct:0.2},
+{name:"Honda HR-V",brand:"Honda",base:1150000,desc:"日系小型SUV，空間靈活，適合家庭週末出遊。",loanYears:6,downPct:0.2},
+{name:"Hyundai Tucson",brand:"Hyundai",base:1350000,desc:"韓系中型SUV，外觀大氣，安全配備完善。",loanYears:6,downPct:0.2},
+{name:"BMW 3 Series",brand:"BMW",base:3200000,desc:"歐系豪華轎車，操控精準，品牌溢價高。",loanYears:6,downPct:0.2},
+{name:"Mercedes-Benz C-Class",brand:"Mercedes-Benz",base:3500000,desc:"歐系豪華轎車，內裝頂級，舒適性佳。",loanYears:6,downPct:0.2},
+{name:"Audi Q5",brand:"Audi",base:3800000,desc:"歐系豪華SUV，四驅性能強，公路表現優秀。",loanYears:6,downPct:0.2},
+{name:"Ford Mustang",brand:"Ford",base:4500000,desc:"美系肌肉車，引擎強勁，外觀霸氣，油耗較高。",loanYears:6,downPct:0.2},
+{name:"Tesla Model 3",brand:"Tesla",base:2200000,desc:"電動休旅車，零排放，政府補助，智能駕駛輔助。",loanYears:6,downPct:0.2},
+{name:"Porsche 911",brand:"Porsche",base:8500000,desc:"德國超級跑車，經典造型，性能卓越，收藏價值高。",loanYears:6,downPct:0.3},
+{name:"Lexus RX",brand:"Lexus",base:3300000,desc:"日系豪華SUV，靜音性佳，售後服務網廣。",loanYears:6,downPct:0.2},
+{name:"Volvo XC60",brand:"Volvo",base:3100000,desc:"歐系中型SUV，安全性能頂級，北歐設計風格。",loanYears:6,downPct:0.2},
+];
+
+/* ==================== 全域變數 ==================== */
+const START_AGE = 23;
+const TARGET_AGE = 75;
+const ROUNDS_PER_MONTH = 2;
+const MONTHS_PER_YEAR = 12;
+const ROUNDS_PER_YEAR = ROUNDS_PER_MONTH * MONTHS_PER_YEAR; // 24 回合 = 1 年
+const MAX_ROUNDS = (TARGET_AGE - START_AGE) * ROUNDS_PER_YEAR; // 1248 回合到達 75 歲
+
+let cash=1500000, round=1, maxRounds=MAX_ROUNDS, holdings={}, stocks=[], history=[], chartData=[1500000], satisChartData=[100], currentAtmo=null, groupOpenState={};
+let totalRealizedPnL=0;
+let satisfaction=100;
+let monthlySpending=20000;
+let houses=[];
+let cars=[];
+let availableHouses=[];
+let availableCars=[];
+let selectedHousePay={};
+let selectedCarPay={};
+let toastTimer=null;
+let isGameOver=false;
+let settlementReason='';
+
+const money=n=>(n<0?'-':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-US');
+
+/* ==================== 年齡換算（每兩回合為一個月，起始 23 歲，目標 75 歲） ==================== */
+function getAgeInfo(r){
+  const effectiveRound = Math.max(1, r);
+  const completedMonths = Math.floor((effectiveRound - 1) / ROUNDS_PER_MONTH);
+  const ageYears = START_AGE + Math.floor(completedMonths / MONTHS_PER_YEAR);
+  const ageMonths = completedMonths % MONTHS_PER_YEAR;
+  return {
+    years: ageYears,
+    months: ageMonths,
+    completedMonths: completedMonths,
+    text: `${ageYears} 歲 ${ageMonths} 個月`
+  };
+}
+
+function showToast(msg, type='info'){
+  const el=document.getElementById('toastMsg');
+  if(!el)return;
+  el.textContent=msg;
+  el.className='toast-msg show '+(type==='error'?'error':type==='success'?'success':'');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{
+    el.classList.remove('show');
+  },3200);
+}
+
+function showPropNotice(msg){
+  const el=document.getElementById('propNotice');
+  if(!el)return;
+  el.textContent=msg;
+  el.style.display='block';
+  setTimeout(()=>{el.style.display='none';},4000);
+}
+
+/* ==================== 破產檢查（銀行現金小於 0 強制結算 GAME OVER） ==================== */
+function checkBankruptcy(){
+  if(cash < 0 && !isGameOver){
+    isGameOver = true;
+    settlementReason = 'gameover';
+    render();
+    showResult('gameover');
+    return true;
+  }
+  return false;
+}
+
+/* ==================== 提前手動結算 ==================== */
+function manualSettle(){
+  if(isGameOver){
+    showResult(settlementReason || 'manual');
+    return;
+  }
+  isGameOver = true;
+  settlementReason = 'manual';
+  showResult('manual');
+}
+
+function startGame(){
+  cash=1500000; round=1; maxRounds=MAX_ROUNDS; holdings={}; history=[]; chartData=[1500000]; satisChartData=[100]; currentAtmo=null; groupOpenState={};
+  totalRealizedPnL=0; satisfaction=100; monthlySpending=20000; houses=[]; cars=[]; availableHouses=[]; availableCars=[];
+  selectedHousePay={}; selectedCarPay={};
+  isGameOver=false; settlementReason='';
+  document.getElementById('spendingSlider').value=20000;
+  document.getElementById('spendingValue').textContent=money(20000);
+  updateSpending(20000);
+  updateSatisfactionUI();
+  stocks=cards.map(c=>({
+    t:c.t,n:c.n,basePrice:c.basePrice,category:c.category,volatility:c.volatility,
+    currentPrice:c.basePrice,previousPrice:c.basePrice,changePercent:0,news:c.news,fund:c.fund,info:c.info,
+    infoExpanded:false,sentiment:'neutral',sentimentMsg:''
+  }));
+  generateAvailableProps();
+  generateMarketPrices();
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('roundTransition').style.display='none';
+  render();
+  renderPropPage();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetGame(){
+  cash=1500000; round=1; maxRounds=MAX_ROUNDS; holdings={}; history=[]; chartData=[1500000]; satisChartData=[100]; stocks=[]; currentAtmo=null; groupOpenState={};
+  totalRealizedPnL=0; satisfaction=100; monthlySpending=20000; houses=[]; cars=[]; availableHouses=[]; availableCars=[];
+  selectedHousePay={}; selectedCarPay={};
+  isGameOver=false; settlementReason='';
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('portfolioBody').innerHTML='';
+  document.getElementById('history').innerHTML='<div class="hint">開始遊戲後，每回合結算紀錄會顯示在這裡。</div>';
+  document.getElementById('roundlabel').textContent='準備開始';
+  document.getElementById('fill').style.width='0';
+  document.getElementById('pnl').textContent='$0';
+  document.getElementById('pnl').style.color='#64748b';
+  document.getElementById('pnlStat').className='stat pnl';
+  document.getElementById('satis').textContent='100%';
+  document.getElementById('satisFill').style.width='100%';
+  document.getElementById('atmoText').textContent='準備開始，尚未產生本回合市場氣氛。';
+  document.getElementById('roundTransition').style.display='none';
+  document.getElementById('houseList').innerHTML='';
+  document.getElementById('carList').innerHTML='';
+  document.getElementById('myAssetBody').innerHTML='';
+  generateAvailableProps();
+  render();
+  renderPropPage();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function switchTab(page, activeTabId, inactiveTabId){
+  document.getElementById('page-invest').style.display = page==='invest'?'block':'none';
+  document.getElementById('page-prop').style.display = page==='prop'?'block':'none';
+  document.getElementById(activeTabId).classList.add('active');
+  document.getElementById(inactiveTabId).classList.remove('active');
+  if(page==='prop'){
+    renderPropPage();
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function refreshPropPage(){
+  if(isGameOver){showResult(settlementReason);return;}
+  selectedHousePay={};
+  selectedCarPay={};
+  generateAvailableProps();
+  renderPropPage();
+  showToast('已更新房屋與車輛最新市場行情','info');
+}
+
+function captureGroupOpenState(){
+  groupOpenState={};
+  document.querySelectorAll('details.category-group').forEach(d=>{
+    const cat=d.getAttribute('data-category');
+    if(cat) groupOpenState[cat]=d.open;
+  });
+}
+
+function generateAvailableProps(){
+  availableHouses=houseStyles.map((h,i)=>{
+    const vol=0.10;
+    const change=(Math.random()*2-1)*vol;
+    const price=Math.round(h.base*(1+change));
+    return {id:'h'+i,name:h.name,desc:h.desc,rooms:h.rooms,area:h.area,parking:h.parking,
+            basePrice:h.base,currentPrice:price,marketChangeRate:change,loanYears:h.loanYears,downPct:h.downPct};
+  });
+
+  availableCars=carStyles.map((c,i)=>{
+    const vol=0.10;
+    const change=(Math.random()*2-1)*vol;
+    const price=Math.round(c.base*(1+change));
+    return {id:'c'+i,name:c.name,brand:c.brand,desc:c.desc,
+            basePrice:c.base,currentPrice:price,marketChangeRate:change,loanYears:c.loanYears,downPct:c.downPct};
+  });
+}
+
+function generateMarketPrices(){
+  const marketBias = Math.random();
+  const isMarketBullish = marketBias < 0.45;
+  const isMarketBearish = marketBias > 0.55;
+  const longTermDrift = 0.004;
+
+  stocks.forEach(s=>{
+    s.previousPrice = s.currentPrice;
+
+    // 0050 專屬走勢：每年成長約 7% ± 10%（年化報酬落在 -3% ~ +17% 區間），同時保留每回合短期波動
+    if (s.t === '0050') {
+      const annualTarget = 0.07 + (Math.random() * 0.20 - 0.10);
+      const driftPerRound = annualTarget / ROUNDS_PER_YEAR;
+      const shortTermSwing = (Math.random() * 2 - 1) * 0.028;
+      let sentiment = 'neutral';
+      if (shortTermSwing > 0.009) sentiment = 'bullish';
+      else if (shortTermSwing < -0.009) sentiment = 'bearish';
+
+      s.sentiment = sentiment;
+      const changePercent = (driftPerRound + shortTermSwing) * 100;
+      s.changePercent = Math.round(changePercent * 100) / 100;
+      s.currentPrice = Math.max(1, Math.round((s.previousPrice * (1 + s.changePercent / 100)) * 100) / 100);
+
+      const pool = messagePools.ETF;
+      if (sentiment === 'bullish') {
+        s.sentimentMsg = pool.bullish[Math.floor(Math.random()*pool.bullish.length)];
+      } else if (sentiment === 'bearish') {
+        s.sentimentMsg = pool.bearish[Math.floor(Math.random()*pool.bearish.length)];
+      } else {
+        s.sentimentMsg = pool.neutral[Math.floor(Math.random()*pool.neutral.length)];
+      }
+      return;
+    }
+
+    const vol = s.volatility || 0.15;
+    const baseChange = Math.random() * vol * 1.4;
+    let stockBias = Math.random();
+    let sentiment;
+
+    if (isMarketBullish) {
+      stockBias = Math.random();
+      if (stockBias < 0.65) { sentiment = 'bullish'; }
+      else if (stockBias > 0.85) { sentiment = 'bearish'; }
+      else { sentiment = 'neutral'; }
+    } else if (isMarketBearish) {
+      stockBias = Math.random();
+      if (stockBias < 0.35) { sentiment = 'bullish'; }
+      else if (stockBias > 0.55) { sentiment = 'bearish'; }
+      else { sentiment = 'neutral'; }
+    } else {
+      stockBias = Math.random();
+      if (stockBias < 0.45) { sentiment = 'bullish'; }
+      else if (stockBias > 0.55) { sentiment = 'bearish'; }
+      else { sentiment = 'neutral'; }
+    }
+
+    s.sentiment = sentiment;
+    let direction = 1;
+    const r = Math.random();
+    if (sentiment === 'bullish') {
+      direction = r < 0.80 ? 1 : -1;
+    } else if (sentiment === 'bearish') {
+      direction = r < 0.80 ? -1 : 1;
+    } else {
+      direction = r < 0.5 ? 1 : -1;
+    }
+
+    const changePercent = direction * baseChange * 100 + longTermDrift * 100;
+    s.changePercent = Math.round(changePercent * 100) / 100;
+    s.currentPrice = Math.round((s.previousPrice * (1 + s.changePercent / 100)) * 100) / 100;
+
+    const pool = messagePools[s.category] || messagePools.半導體;
+    if (sentiment === 'bullish') {
+      s.sentimentMsg = pool.bullish[Math.floor(Math.random()*pool.bullish.length)];
+    } else if (sentiment === 'bearish') {
+      s.sentimentMsg = pool.bearish[Math.floor(Math.random()*pool.bearish.length)];
+    } else {
+      s.sentimentMsg = pool.neutral[Math.floor(Math.random()*pool.neutral.length)];
+    }
+  });
+
+  currentAtmo = marketAtmospheres[Math.floor(Math.random()*marketAtmospheres.length)];
+  document.getElementById('atmoText').textContent = currentAtmo.text;
+}
+
+function getHolding(t){return holdings[t]||{shares:0,cost:0,name:''};}
+function getStockValue(){
+  return Object.entries(holdings).reduce((sum,[t,h])=>{
+    const s=stocks.find(x=>x.t===t);
+    return sum+(h.shares*(s?s.currentPrice:0));
+  },0);
+}
+function getHoldingCost(){
+  return Object.entries(holdings).reduce((sum,[t,h])=>sum+h.cost,0);
+}
+function getHouseValue(){
+  return houses.reduce((sum,h)=>sum+h.currentValue,0);
+}
+function getCarValue(){
+  return cars.reduce((sum,c)=>sum+c.currentValue,0);
+}
+function getLoanBalance(){
+  return houses.reduce((sum,h)=>sum+h.loanBalance,0)+cars.reduce((sum,c)=>sum+c.loanBalance,0);
+}
+function getMonthlyLoanPayment(){
+  return houses.reduce((sum,h)=>sum+h.monthlyPayment,0)+cars.reduce((sum,c)=>sum+c.monthlyPayment,0);
+}
+function getTotal(){return cash+getStockValue()+getHouseValue()+getCarValue()-getLoanBalance();}
+
+/* ==================== 貸款計算（連本帶利平攤到每個月還） ==================== */
+function calcLoan(price, downPct, years){
+  const down=Math.round(price*downPct);
+  const principal=Math.max(0, price-down);
+  const annualRate=0.02;
+  const totalMonths=Math.max(1, years*12);
+  const totalRepayment=Math.round(principal * Math.pow(1 + annualRate/12, totalMonths));
+  const monthlyPayment=Math.round(totalRepayment / totalMonths);
+  const interestAmount=Math.max(0, totalRepayment - principal);
+  return {down,loan:principal,principal,interestAmount,totalRepayment,monthly:monthlyPayment,monthlyPayment,totalMonths};
+}
+
+/* ==================== 股票交易 ==================== */
+function executeBuy(t){
+  if(isGameOver){showResult(settlementReason);return;}
+  const input=document.getElementById('buy-'+t);
+  doBuy(t, input);
+}
+function executeSell(t){
+  if(isGameOver){showResult(settlementReason);return;}
+  const input=document.getElementById('sell-'+t);
+  doSell(t, input);
+}
+function executeBuyFromPortfolio(t){
+  if(isGameOver){showResult(settlementReason);return;}
+  const input=document.getElementById('pbuy-'+t);
+  doBuy(t, input);
+}
+function executeSellFromPortfolio(t){
+  if(isGameOver){showResult(settlementReason);return;}
+  const input=document.getElementById('psell-'+t);
+  doSell(t, input);
+}
+
+function doBuy(t, input){
+  if(!input){return;}
+  const shares=parseInt(input.value);
+  if(!shares||shares<=0){showToast('請輸入有效買進股數','error');return;}
+  const s=stocks.find(x=>x.t===t);
+  const cost=shares*s.currentPrice;
+  if(cost>cash){showToast('銀行餘額不足，最多可買 '+Math.floor(cash/s.currentPrice)+' 股','error');return;}
+  cash-=cost;
+  const h=getHolding(t);
+  holdings[t]={shares:h.shares+shares,cost:h.cost+cost,name:s.n};
+  input.value='';
+  updateBuyPreview(t);
+  render();
+  if(!checkBankruptcy()){
+    showToast(`已買進 ${s.n} ${shares} 股`,'success');
+  }
+}
+function doSell(t, input){
+  if(!input){return;}
+  const shares=parseInt(input.value);
+  const h=getHolding(t);
+  if(!shares||shares<=0){showToast('請輸入有效賣出股數','error');return;}
+  if(shares>h.shares){showToast('持股不足，最多可賣 '+h.shares+' 股','error');return;}
+  const s=stocks.find(x=>x.t===t);
+  const proceeds=shares*s.currentPrice;
+  const avgCost=h.cost/h.shares;
+  const realized=(s.currentPrice - avgCost) * shares;
+  totalRealizedPnL += realized;
+  cash+=proceeds;
+  const newShares=h.shares-shares;
+  if(newShares===0){delete holdings[t];}
+  else{holdings[t]={shares:newShares,cost:h.cost-shares*avgCost,name:s.n};}
+  input.value='';
+  render();
+  showToast(`已賣出 ${s.n} ${shares} 股`,'success');
+}
+
+function toggleInfo(t){
+  const s=stocks.find(x=>x.t===t);
+  if(!s)return;
+  s.infoExpanded=!s.infoExpanded;
+  render();
+}
+
+function updateBuyPreview(t){
+  const s=stocks.find(x=>x.t===t);
+  const input=document.getElementById('buy-'+t);
+  if(!input || !s)return;
+  const shares=parseInt(input.value)||0;
+  const cost=shares*s.currentPrice;
+  const span=document.getElementById('buyCost-'+t);
+  if(span){
+    span.textContent = shares>0 ? `需 ${money(cost)}` : '';
+    span.style.color = cost>cash ? '#c3483d' : '#148353';
+  }
+}
+
+/* ==================== 房屋購買 ==================== */
+function buyHouse(idx, payMode, loanYears){
+  if(isGameOver){showResult(settlementReason);return;}
+  const h=availableHouses[idx];
+  if(!h){showToast('找不到該房屋資訊','error');return;}
+  let down, loanBalance, monthlyPayment, totalRepayment;
+  const downPct = h.downPct;
+  if(payMode==='full'){
+    down=h.currentPrice;
+    loanBalance=0;
+    monthlyPayment=0;
+    totalRepayment=0;
+  } else {
+    const calc=calcLoan(h.currentPrice, downPct, loanYears);
+    down=calc.down;
+    loanBalance=calc.totalRepayment;
+    monthlyPayment=calc.monthlyPayment;
+    totalRepayment=calc.totalRepayment;
+  }
+  if(down>cash){
+    showToast('頭期款不足，最少需要 '+money(down),'error');
+    return;
+  }
+  cash-=down;
+  houses.push({
+    id:Date.now()+'-h',
+    name:h.name,
+    price:h.currentPrice,
+    currentValue:h.currentPrice,
+    depreciationRate:0,
+    totalRepayment:totalRepayment,
+    loanBalance:loanBalance,
+    monthlyPayment:monthlyPayment,
+    downPct:payMode==='full'?1:downPct,
+    loanYears:payMode==='full'?0:loanYears,
+    type:'house'
+  });
+  delete selectedHousePay[idx];
+  renderPropPage();
+  render();
+  if(!checkBankruptcy()){
+    const modeLabel=payMode==='full'?'全額付款':`${loanYears} 年貸款（連本帶利總計 ${money(totalRepayment)}，每月 ${money(monthlyPayment)}）`;
+    const msg=`✅ 成功購入房屋「${h.name}」（${modeLabel}），支付頭期款 ${money(down)}`;
+    showPropNotice(msg);
+    showToast(msg,'success');
+  }
+}
+
+/* ==================== 車輛購買 ==================== */
+function buyCar(idx, payMode, loanYears){
+  if(isGameOver){showResult(settlementReason);return;}
+  const c=availableCars[idx];
+  if(!c){showToast('找不到該車輛資訊','error');return;}
+  let down, loanBalance, monthlyPayment, totalRepayment;
+  const downPct = c.downPct;
+  if(payMode==='full'){
+    down=c.currentPrice;
+    loanBalance=0;
+    monthlyPayment=0;
+    totalRepayment=0;
+  } else {
+    const calc=calcLoan(c.currentPrice, downPct, loanYears);
+    down=calc.down;
+    loanBalance=calc.totalRepayment;
+    monthlyPayment=calc.monthlyPayment;
+    totalRepayment=calc.totalRepayment;
+  }
+  if(down>cash){
+    showToast('頭期款不足，最少需要 '+money(down),'error');
+    return;
+  }
+  cash-=down;
+  const initialValue = Math.round(c.currentPrice * 0.90);
+  const initialDepRate = ((c.currentPrice - initialValue) / c.currentPrice) * 100;
+  cars.push({
+    id:Date.now()+'-c',
+    name:c.name,
+    brand:c.brand,
+    price:c.currentPrice,
+    currentValue:initialValue,
+    depreciationRate:initialDepRate,
+    totalRepayment:totalRepayment,
+    loanBalance:loanBalance,
+    monthlyPayment:monthlyPayment,
+    downPct:payMode==='full'?1:downPct,
+    loanYears:payMode==='full'?0:loanYears,
+    type:'car'
+  });
+  delete selectedCarPay[idx];
+  renderPropPage();
+  render();
+  if(!checkBankruptcy()){
+    const modeLabel=payMode==='full'?'全額付款':`${loanYears} 年貸款（連本帶利總計 ${money(totalRepayment)}，每月 ${money(monthlyPayment)}）`;
+    const msg=`✅ 成功購入車輛「${c.name}」（${modeLabel}），支付頭期款 ${money(down)}（落地折舊 10%，現值 ${money(initialValue)}）`;
+    showPropNotice(msg);
+    showToast(msg,'success');
+  }
+}
+
+function sellHouse(idx){
+  if(isGameOver){showResult(settlementReason);return;}
+  const h=houses[idx];
+  if(!h)return;
+  const net=h.currentValue - h.loanBalance;
+  cash+=net;
+  houses.splice(idx,1);
+  renderPropPage();
+  render();
+  if(!checkBankruptcy()){
+    showToast(`已出售「${h.name}」（現值 ${money(h.currentValue)}，清償貸款 ${money(h.loanBalance)}，淨入帳 ${money(net)}）`,'info');
+  }
+}
+
+function sellCar(idx){
+  if(isGameOver){showResult(settlementReason);return;}
+  const c=cars[idx];
+  if(!c)return;
+  const net=c.currentValue - c.loanBalance;
+  cash+=net;
+  cars.splice(idx,1);
+  renderPropPage();
+  render();
+  if(!checkBankruptcy()){
+    showToast(`已出售「${c.name}」（現值 ${money(c.currentValue)}，清償貸款 ${money(c.loanBalance)}，淨入帳 ${money(net)}）`,'info');
+  }
+}
+
+/* ==================== 滿足感與薪水 ==================== */
+function updateSpending(val){
+  monthlySpending=parseInt(val);
+  document.getElementById('spendingValue').textContent=money(monthlySpending);
+  const delta=calcSatisfactionDelta(monthlySpending);
+  const previewEl=document.getElementById('spendingSatisPreview');
+  const cur=Math.max(0,Math.min(100,satisfaction));
+  const est=Math.max(0,Math.min(100,cur+delta));
+  previewEl.textContent=`（預計滿足感 ${Math.round(cur)}% → ${Math.round(est)}%）`;
+  previewEl.style.color=delta>0?'#148353':delta<0?'#c3483d':'#64748b';
+}
+
+function updateSatisfactionUI(){
+  const fill=document.getElementById('satisFill');
+  const text=document.getElementById('satisLabel');
+  const valEl=document.getElementById('satis');
+  const curEl=document.getElementById('satisCurrent');
+  const pct=Math.max(0,Math.min(100,satisfaction));
+  fill.style.width=pct+'%';
+  text.textContent='當前滿足感 '+Math.round(pct)+'%';
+  valEl.textContent=Math.round(pct)+'%';
+  if(curEl) curEl.textContent=Math.round(pct)+'%';
+}
+
+function calcSatisfactionDelta(spending){
+  if(spending>=25000) return 20;
+  if(spending>=17500) return (spending-17500)/(25000-17500)*20;
+  if(spending>=15000) return (spending-17500)/(17500-15000)*(-20);
+  return -20;
+}
+
+/* ==================== 房車市場漲跌與折舊更新 ==================== */
+function updateAssetsDepreciation(){
+  const atmoShift = currentAtmo?.bias === 'bullish' ? 0.015 : currentAtmo?.bias === 'bearish' ? -0.015 : 0;
+  houses.forEach(h=>{
+    const marketMove = ((Math.random() * 2 - 1) * 0.08) + atmoShift;
+    const ownDepreciation = 0.00075;
+    const netFactor = 1 + marketMove - ownDepreciation;
+    const floorVal = Math.round(h.price * 0.20);
+    h.currentValue = Math.max(floorVal, Math.round(h.currentValue * netFactor));
+    h.depreciationRate = ((h.price - h.currentValue) / h.price) * 100;
+  });
+  cars.forEach(c=>{
+    const minVal = Math.round(c.price * 0.20);
+    const nextVal = Math.round(c.currentValue * (1 - 0.0055));
+    c.currentValue = Math.max(minVal, nextVal);
+    c.depreciationRate = ((c.price - c.currentValue) / c.price) * 100;
+  });
+}
+
+function nextRound(){
+  if(isGameOver){
+    showResult(settlementReason);
+    return;
+  }
+
+  const stockValue=getStockValue();
+  const total=getTotal();
+  const currentAge = getAgeInfo(round);
+  history.push({round, ageText: currentAge.text, cash, stockValue, total, pnl:totalRealizedPnL + (getStockValue()-getHoldingCost())});
+  chartData.push(total);
+  satisChartData.push(Math.round(satisfaction));
+  round++;
+
+  // 到達 75 歲時強制結算（每 2 回合 = 1 個月，從 23 歲至 75 歲共 1248 回合）
+  if(round > maxRounds){
+    isGameOver = true;
+    settlementReason = 'age75';
+    render();
+    showResult('age75');
+    return;
+  }
+
+  // 每回合更新房屋市場漲跌＋折舊，以及車輛折舊
+  updateAssetsDepreciation();
+
+  // 每兩回合（一個月）發薪 5 萬，扣除開銷與當月連本帶利平攤貸款還款
+  let salaryMsg='';
+  if (round % ROUNDS_PER_MONTH === 0) {
+    cash += 50000;
+    const delta = calcSatisfactionDelta(monthlySpending);
+    satisfaction += delta;
+    if(satisfaction<0)satisfaction=0;
+    if(satisfaction>100)satisfaction=100;
+    const rentSaving = houses.length>0 ? 10000 : 0;
+    let actualLoanDeducted = 0;
+
+    houses.forEach(h=>{
+      if(h.loanBalance > 0 && h.monthlyPayment > 0){
+        const payAmt = Math.min(h.loanBalance, h.monthlyPayment);
+        h.loanBalance = Math.max(0, h.loanBalance - payAmt);
+        actualLoanDeducted += payAmt;
+        if(h.loanBalance === 0) h.monthlyPayment = 0;
+      }
+    });
+    cars.forEach(c=>{
+      if(c.loanBalance > 0 && c.monthlyPayment > 0){
+        const payAmt = Math.min(c.loanBalance, c.monthlyPayment);
+        c.loanBalance = Math.max(0, c.loanBalance - payAmt);
+        actualLoanDeducted += payAmt;
+        if(c.loanBalance === 0) c.monthlyPayment = 0;
+      }
+    });
+
+    const netSpending = Math.max(0, monthlySpending - rentSaving);
+    cash -= (netSpending + actualLoanDeducted);
+    salaryMsg=` 💰 發薪日：+$50,000，開銷 -${money(netSpending)}，貸款還款 -${money(actualLoanDeducted)}` + (rentSaving>0?'，自有住宅省房租 +$10,000':'');
+  }
+
+  // 若銀行現金小於 0，強制結算（GAME OVER）
+  if(cash < 0){
+    updateSpending(monthlySpending);
+    updateSatisfactionUI();
+    render();
+    renderPropPage();
+    isGameOver = true;
+    settlementReason = 'gameover';
+    showResult('gameover');
+    return;
+  }
+
+  generateMarketPrices();
+  generateAvailableProps();
+  selectedHousePay={};
+  selectedCarPay={};
+  const nextAge = getAgeInfo(round);
+  const trans=document.getElementById('roundTransition');
+  trans.textContent=`🔔 第 ${round} 回合（${nextAge.text}）已開盤（15 天時間級距），行情已重新隨機${salaryMsg}`;
+  trans.style.display='block';
+  updateSpending(monthlySpending);
+  updateSatisfactionUI();
+  render();
+  renderPropPage();
+  window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(()=>{trans.style.display='none';},3000);
+}
+
+function render(){
+  const stockValue=getStockValue();
+  const total=getTotal();
+  const holdingCost=getHoldingCost();
+  const stockPnL = totalRealizedPnL + (stockValue - holdingCost);
+  const displayRound = Math.min(round, maxRounds);
+  const ageInfo = round > maxRounds ? { text: '75 歲 0 個月' } : getAgeInfo(displayRound);
+  const progressPct = Math.min(100, ((Math.min(round - 1, maxRounds)) / maxRounds) * 100);
+
+  document.getElementById('roundlabel').textContent=`第 ${displayRound} 回合・目前年齡：${ageInfo.text}（目標 75 歲）`;
+  document.getElementById('fill').style.width=`${progressPct}%`;
+  document.getElementById('roundTag').textContent=`第 ${displayRound} 回合（${ageInfo.text}）`;
+  const cashEl=document.getElementById('balCash');
+  cashEl.textContent=money(cash);
+  cashEl.style.color=cash<0?'#c3483d':'#1d6f42';
+  document.getElementById('balStock').textContent=money(stockValue);
+  document.getElementById('balHouse').textContent=money(getHouseValue());
+  document.getElementById('balCar').textContent=money(getCarValue());
+  document.getElementById('balTotal').textContent=money(total);
+  document.getElementById('balLoan').textContent=money(getLoanBalance());
+  const pnlEl=document.getElementById('pnl');
+  const pnlStat=document.getElementById('pnlStat');
+  pnlEl.textContent=(stockPnL>=0?'+':'')+money(stockPnL);
+  pnlEl.style.color=stockPnL>=0?'#c3483d':'#148353';
+  pnlStat.className='stat pnl '+(stockPnL>=0?'rise':'fall');
+
+  renderPortfolio();
+  renderMarket();
+  drawAssetChart();
+  drawSatisChart();
+}
+
+function renderPortfolio(){
+  const body=document.getElementById('portfolioBody');
+  const hint=document.getElementById('portfolioHint');
+  const entries=Object.entries(holdings);
+  if(entries.length===0){
+    body.innerHTML='<tr><td colspan="9" class="empty">暫無持股</td></tr>';
+    hint.style.display='block';
+    return;
+  }
+  hint.style.display='none';
+  body.innerHTML=entries.map(([t,h])=>{
+    const s=stocks.find(x=>x.t===t);
+    const price=s?s.currentPrice:0;
+    const mv=h.shares*price;
+    const cost=h.cost;
+    const pnlv=mv-cost;
+    const pnlPct=cost>0?(pnlv/cost*100):0;
+    const maxBuy=Math.max(0, Math.floor(cash/s.currentPrice));
+    return `<tr>
+      <td><strong>${t}</strong></td>
+      <td>${h.name}</td>
+      <td>${h.shares}</td>
+      <td>${(cost/h.shares).toFixed(2)}</td>
+      <td>${price.toFixed(2)}</td>
+      <td>${Math.round(mv).toLocaleString()}</td>
+      <td class="${pnlv>=0?'rise':'fall'}">${pnlv>=0?'+':''}${Math.round(pnlv).toLocaleString()}</td>
+      <td class="${pnlv>=0?'rise':'fall'}">${pnlv>=0?'+':''}${pnlPct.toFixed(2)}%</td>
+      <td>
+        <div class="trade-input">
+          <input type="number" id="pbuy-${t}" min="1" step="1" placeholder="股數" max="${maxBuy}">
+          <button type="button" class="btn buy-sm" onclick="executeBuyFromPortfolio('${t}')" ${maxBuy<=0?'disabled':''}>買進</button>
+        </div>
+        <div class="trade-input" style="margin-top:4px">
+          <input type="number" id="psell-${t}" min="1" step="1" placeholder="股數" max="${h.shares}">
+          <button type="button" class="btn sell-sm" onclick="executeSellFromPortfolio('${t}')" ${h.shares<=0?'disabled':''}>賣出</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderMarket(){
+  captureGroupOpenState();
+  const container=document.getElementById('marketGroups');
+  const groups={};
+  stocks.forEach(s=>{
+    if(!groups[s.category])groups[s.category]=[];
+    groups[s.category].push(s);
+  });
+  let html='';
+  Object.entries(groups).forEach(([cat,items])=>{
+    const isOpen=groupOpenState[cat]?'open':'';
+    html+=`<details class="category-group" data-category="${cat}" ${isOpen}><summary>${cat}（${items.length} 支）</summary>
+    <div style="overflow-x:auto"><table><thead><tr>
+      <th style="width:28%">標的</th><th style="width:12%">現價</th><th style="width:14%">本回合漲跌</th><th style="width:17%">市場多空</th><th style="width:10%">持股</th><th style="width:19%">買進</th><th style="width:19%">賣出</th>
+    </tr></thead><tbody>`;
+    items.forEach(s=>{
+      const h=getHolding(s.t);
+      const isRise = s.changePercent > 0;
+      const updown = isRise ? 'rise' : 'fall';
+      const sign = s.changePercent >= 0 ? '+' : '-';
+      const maxBuy=Math.max(0, Math.floor(cash/s.currentPrice));
+      const sentiIcon=s.sentiment==='bullish'?'📈':s.sentiment==='bearish'?'📉':'➖';
+      const sentiClass=s.sentiment;
+      html+=`<tr class="market-row">
+        <td>
+          <div class="stock-cell">
+            <div><strong>${s.n}</strong> <span class="ticker-tag">(${s.t})</span> <span class="info-icon" onclick="toggleInfo('${s.t}')" title="查看公司業務介紹">ⓘ</span></div>
+            <div class="hint" style="font-size:12px">${s.h?s.h:s.news}</div>
+          </div>
+          ${s.infoExpanded?`<div class="info-card"><strong>公司業務：</strong>${s.info}</div>`:''}
+        </td>
+        <td class="price">${s.currentPrice.toFixed(2)}</td>
+        <td class="change ${updown}"><span class="priceBadge ${updown}">${sign}${Math.abs(s.changePercent).toFixed(2)}%</span></td>
+        <td><div class="sentiment ${sentiClass}">${sentiIcon} ${s.sentimentMsg}</div></td>
+        <td class="holding">${h.shares} 股</td>
+        <td>
+          <div class="trade-input">
+            <input type="number" id="buy-${s.t}" min="1" step="1" placeholder="股數" max="${maxBuy}" oninput="updateBuyPreview('${s.t}')">
+            <button type="button" class="btn buy-sm" onclick="executeBuy('${s.t}')" ${maxBuy<=0?'disabled':''}>買進</button>
+            <span id="buyCost-${s.t}" class="trade-cost"></span>
+          </div>
+        </td>
+        <td>
+          <div class="trade-input">
+            <input type="number" id="sell-${s.t}" min="1" step="1" placeholder="股數" max="${h.shares}">
+            <button type="button" class="btn sell-sm" onclick="executeSell('${s.t}')" ${h.shares<=0?'disabled':''}>賣出</button>
+          </div>
+        </td>
+      </tr>`;
+    });
+    html+=`</tbody></table></div></details>`;
+  });
+  container.innerHTML=html;
+}
+
+/* ==================== 買房買車頁面渲染（全數列表） ==================== */
+function renderPropPage(){
+  const houseContainer=document.getElementById('houseList');
+  if(availableHouses.length===0){
+    houseContainer.innerHTML='<div class="hint">此回合無可購買房屋。</div>';
+  } else {
+    houseContainer.innerHTML=availableHouses.map((h,i)=>{
+      const fullDown=h.currentPrice;
+      const loan10=calcLoan(h.currentPrice,h.downPct,10);
+      const loan20=calcLoan(h.currentPrice,h.downPct,20);
+      let defaultVal=selectedHousePay[i] || 'full';
+      if(!selectedHousePay[i] && fullDown>cash){
+        if(loan10.down<=cash) defaultVal='10';
+        else if(loan20.down<=cash) defaultVal='20';
+      }
+      selectedHousePay[i]=defaultVal;
+      const isDefault=(v)=>v===defaultVal?'checked':'';
+      return `<div class="prop-card" data-prop-type="house" data-prop-idx="${i}">
+        <h4>${h.name}</h4>
+        <div class="priceBig">${money(h.currentPrice)}</div>
+        <div class="hint" style="font-size:12px">${h.desc} ・ ${h.rooms}房 ${h.area} ${h.parking>0?h.parking+'個車位':'無車位'}</div>
+        <div style="margin:8px 0">
+          <label style="font-weight:800;color:var(--ink);margin-right:10px">付款方案：</label>
+          <div class="pay-option ${fullDown<=cash?'':'disabled'} ${defaultVal==='full'?'selected':''}" onclick="selectPay(this,'house',${i},'full',event)">
+            <input type="radio" name="housePay${i}" value="full" ${isDefault('full')} onclick="selectPay(this.parentElement,'house',${i},'full',event)">
+            <label>全額付款</label>
+            <span class="down">首付 ${money(fullDown)}</span>
+          </div>
+          <div class="pay-option ${loan10.down<=cash?'':'disabled'} ${defaultVal==='10'?'selected':''}" onclick="selectPay(this,'house',${i},'10',event)">
+            <input type="radio" name="housePay${i}" value="10" ${isDefault('10')} onclick="selectPay(this.parentElement,'house',${i},'10',event)">
+            <label>10 年貸款</label>
+            <span class="down">首付 ${money(loan10.down)} ・ 連本帶利 ${money(loan10.totalRepayment)} ・ 每月還 ${money(loan10.monthlyPayment)}</span>
+          </div>
+          <div class="pay-option ${loan20.down<=cash?'':'disabled'} ${defaultVal==='20'?'selected':''}" onclick="selectPay(this,'house',${i},'20',event)">
+            <input type="radio" name="housePay${i}" value="20" ${isDefault('20')} onclick="selectPay(this.parentElement,'house',${i},'20',event)">
+            <label>20 年貸款</label>
+            <span class="down">首付 ${money(loan20.down)} ・ 連本帶利 ${money(loan20.totalRepayment)} ・ 每月還 ${money(loan20.monthlyPayment)}</span>
+          </div>
+        </div>
+        <div class="prop-actions">
+          <button type="button" class="btn house-btn" id="house-btn-${i}" onclick="executeHousePay(${i})">確認購買</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  const carContainer=document.getElementById('carList');
+  if(availableCars.length===0){
+    carContainer.innerHTML='<div class="hint">此回合無可購買車輛。</div>';
+  } else {
+    carContainer.innerHTML=availableCars.map((c,i)=>{
+      const fullDown=c.currentPrice;
+      const loan1=calcLoan(c.currentPrice,c.downPct,1);
+      const loan2=calcLoan(c.currentPrice,c.downPct,2);
+      const loan3=calcLoan(c.currentPrice,c.downPct,3);
+      let defaultVal=selectedCarPay[i] || 'full';
+      if(!selectedCarPay[i] && fullDown>cash){
+        if(loan1.down<=cash) defaultVal='1';
+        else if(loan2.down<=cash) defaultVal='2';
+        else if(loan3.down<=cash) defaultVal='3';
+      }
+      selectedCarPay[i]=defaultVal;
+      const isDefaultC=(v)=>v===defaultVal?'checked':'';
+      return `<div class="prop-card" data-prop-type="car" data-prop-idx="${i}">
+        <h4>${c.name}</h4>
+        <div class="priceBig">${money(c.currentPrice)}</div>
+        <div class="hint" style="font-size:12px">${c.desc}</div>
+        <div style="margin:8px 0">
+          <label style="font-weight:800;color:var(--ink);margin-right:10px">付款方案：</label>
+          <div class="pay-option ${fullDown<=cash?'':'disabled'} ${defaultVal==='full'?'selected':''}" onclick="selectPay(this,'car',${i},'full',event)">
+            <input type="radio" name="carPay${i}" value="full" ${isDefaultC('full')} onclick="selectPay(this.parentElement,'car',${i},'full',event)">
+            <label>全額付款</label>
+            <span class="down">首付 ${money(fullDown)}</span>
+          </div>
+          <div class="pay-option ${loan1.down<=cash?'':'disabled'} ${defaultVal==='1'?'selected':''}" onclick="selectPay(this,'car',${i},'1',event)">
+            <input type="radio" name="carPay${i}" value="1" ${isDefaultC('1')} onclick="selectPay(this.parentElement,'car',${i},'1',event)">
+            <label>1 年貸款</label>
+            <span class="down">首付 ${money(loan1.down)} ・ 連本帶利 ${money(loan1.totalRepayment)} ・ 每月還 ${money(loan1.monthlyPayment)}</span>
+          </div>
+          <div class="pay-option ${loan2.down<=cash?'':'disabled'} ${defaultVal==='2'?'selected':''}" onclick="selectPay(this,'car',${i},'2',event)">
+            <input type="radio" name="carPay${i}" value="2" ${isDefaultC('2')} onclick="selectPay(this.parentElement,'car',${i},'2',event)">
+            <label>2 年貸款</label>
+            <span class="down">首付 ${money(loan2.down)} ・ 連本帶利 ${money(loan2.totalRepayment)} ・ 每月還 ${money(loan2.monthlyPayment)}</span>
+          </div>
+          <div class="pay-option ${loan3.down<=cash?'':'disabled'} ${defaultVal==='3'?'selected':''}" onclick="selectPay(this,'car',${i},'3',event)">
+            <input type="radio" name="carPay${i}" value="3" ${isDefaultC('3')} onclick="selectPay(this.parentElement,'car',${i},'3',event)">
+            <label>3 年貸款</label>
+            <span class="down">首付 ${money(loan3.down)} ・ 連本帶利 ${money(loan3.totalRepayment)} ・ 每月還 ${money(loan3.monthlyPayment)}</span>
+          </div>
+        </div>
+        <div class="prop-actions">
+          <button type="button" class="btn car-btn" id="car-btn-${i}" onclick="executeCarPay(${i})">確認購買</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  const body=document.getElementById('myAssetBody');
+  let html='';
+  houses.forEach((h,i)=>{
+    const depRate = typeof h.depreciationRate === 'number' ? h.depreciationRate : (((h.price - h.currentValue) / h.price) * 100);
+    const depClass = depRate <= 0 ? 'rise' : 'fall';
+    const depText = depRate <= 0 ? `+${Math.abs(depRate).toFixed(2)}%（升值）` : `-${depRate.toFixed(2)}%`;
+    html+=`<tr><td><strong>${h.name}</strong></td><td style="color:var(--house)">房屋</td><td>${money(h.price)}</td><td>${money(h.currentValue)}</td><td class="${depClass}">${depText}</td><td>${money(h.loanBalance)}</td><td>${money(Math.round(h.monthlyPayment))}</td><td><button type="button" class="btn sell-sm" onclick="sellHouse(${i})">賣出</button></td></tr>`;
+  });
+  cars.forEach((c,i)=>{
+    const depRate = typeof c.depreciationRate === 'number' ? c.depreciationRate : (((c.price - c.currentValue) / c.price) * 100);
+    html+=`<tr><td><strong>${c.name}</strong></td><td style="color:var(--car)">車輛</td><td>${money(c.price)}</td><td>${money(c.currentValue)}</td><td class="${depRate<=0?'rise':'fall'}">-${depRate.toFixed(1)}%</td><td>${money(c.loanBalance)}</td><td>${money(Math.round(c.monthlyPayment))}</td><td><button type="button" class="btn sell-sm" onclick="sellCar(${i})">賣出</button></td></tr>`;
+  });
+  if(html==='') html='<tr><td colspan="8" class="empty">尚未擁有房屋或車輛</td></tr>';
+  body.innerHTML=html;
+}
+
+function selectPay(el, type, idx, value, event){
+  if(event) event.stopPropagation();
+  const card = el ? el.closest('.prop-card') : document.querySelector(`.prop-card[data-prop-type="${type}"][data-prop-idx="${idx}"]`);
+  if(card){
+    card.querySelectorAll('.pay-option').forEach(o=>o.classList.remove('selected'));
+  }
+  if(el) el.classList.add('selected');
+  const radio = document.querySelector(`input[name="${type}Pay${idx}"][value="${value}"]`);
+  if(radio) radio.checked = true;
+  if(type==='house') selectedHousePay[idx]=String(value);
+  else selectedCarPay[idx]=String(value);
+}
+
+function executeHousePay(idx){
+  const checkedRadio = document.querySelector(`input[name="housePay${idx}"]:checked`);
+  const val = checkedRadio ? checkedRadio.value : (selectedHousePay[idx] || 'full');
+  const payMode = val === 'full' ? 'full' : 'loan';
+  const loanYears = val === 'full' ? 10 : parseInt(val, 10);
+  buyHouse(idx, payMode, loanYears);
+}
+
+function executeCarPay(idx){
+  const checkedRadio = document.querySelector(`input[name="carPay${idx}"]:checked`);
+  const val = checkedRadio ? checkedRadio.value : (selectedCarPay[idx] || 'full');
+  const payMode = val === 'full' ? 'full' : 'loan';
+  const loanYears = val === 'full' ? 1 : parseInt(val, 10);
+  buyCar(idx, payMode, loanYears);
+}
+
+/* ==================== 圖表與結果 ==================== */
+function drawAssetChart(){
+  const svg=document.getElementById('assetChart');
+  if(!svg)return;
+  const W=520,H=200,L=56,R=14,T=12,B=26;
+  const vals=chartData.length?chartData:[1500000];
+  let lo=Math.min(...vals),hi=Math.max(...vals);
+  if(lo===hi){lo=Math.max(0,lo-Math.max(500,lo*0.04));hi+=Math.max(500,hi*0.04);}
+  const x=i=>L+(vals.length===1?0:i*(W-L-R)/(vals.length-1));
+  const y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
+  const pts=vals.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+  const area=`${L},${H-B} ${pts} ${x(vals.length-1)},${H-B}`;
+  const ticks=[hi,(hi+lo)/2,lo];
+  const ageInfo = getAgeInfo(round);
+  const showDots = vals.length <= 60;
+  svg.innerHTML=`<polygon class="chartArea" points="${area}"></polygon>${ticks.map(v=>`<g><line class="chartGrid" x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}"></line><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#64748b">${Math.round(v/1000)}k</text></g>`).join('')}<polyline class="chartLine" points="${pts}"></polyline>${showDots ? vals.map((v,i)=>`<circle class="chartDot" cx="${x(i)}" cy="${y(v)}" r="4"><title>第 ${i} 回合後 ${money(v)}</title></circle>`).join('') : ''}<text x="${L}" y="${H-8}" font-size="11" fill="#64748b">23 歲開始</text><text x="${W-R}" y="${H-8}" text-anchor="end" font-size="11" fill="#64748b">第 ${vals.length-1} 回合（${ageInfo.text}）</text>`;
+  document.getElementById('chartRoundLabel').textContent=chartData.length>1?`已結算 ${chartData.length-1} 回合（${ageInfo.text}）`:'尚未開始';
+  const hist=document.getElementById('history');
+  if(history.length===0){hist.innerHTML='<div class="hint">開始遊戲後，每回合結算紀錄會顯示在這裡。</div>';return;}
+  hist.innerHTML=history.slice(-30).map(rec=>`
+    <div class="historyitem">
+      <div><b>第 ${rec.round} 回合（${rec.ageText}）</b><div class="hint">現金 ${money(rec.cash)} ・ 股市 ${money(rec.stockValue)}</div></div>
+      <b style="color:${rec.pnl>=0?'#c3483d':'#148353'}">${rec.pnl>=0?'+':''}${money(rec.pnl)}</b>
+    </div>
+  `).reverse().join('');
+}
+
+function drawSatisChart(){
+  const svg=document.getElementById('satisChart');
+  if(!svg)return;
+  const W=520,H=150,L=46,R=14,T=12,B=24;
+  const vals=satisChartData.length?satisChartData:[100];
+  const lo=0,hi=100;
+  const x=i=>L+(vals.length===1?0:i*(W-L-R)/(vals.length-1));
+  const y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
+  const pts=vals.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+  const area=`${L},${H-B} ${pts} ${x(vals.length-1)},${H-B}`;
+  const ticks=[100,50,0];
+  const ageInfo = getAgeInfo(round);
+  const showDots = vals.length <= 60;
+  svg.innerHTML=`<polygon class="satisArea" points="${area}"></polygon>${ticks.map(v=>`<g><line class="chartGrid" x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}"></line><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#64748b">${v}%</text></g>`).join('')}<polyline class="satisLine" points="${pts}"></polyline>${showDots ? vals.map((v,i)=>`<circle class="satisDot" cx="${x(i)}" cy="${y(v)}" r="3.5"><title>第 ${i} 回合後：${v}%</title></circle>`).join('') : ''}<text x="${L}" y="${H-6}" font-size="11" fill="#64748b">23 歲開始</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="11" fill="#64748b">第 ${vals.length-1} 回合（${ageInfo.text}）</text>`;
+  const lbl=document.getElementById('satisChartLabel');
+  if(lbl) lbl.textContent=vals.length>1?`已結算 ${vals.length-1} 回合（當前 ${Math.round(satisfaction)}%）`:'尚未開始';
+}
+
+function showResult(reason){
+  const mode = reason || settlementReason || 'manual';
+  const stockValue=getStockValue();
+  const houseValue=getHouseValue();
+  const carValue=getCarValue();
+  const total=getTotal();
+  const holdingCost=getHoldingCost();
+  const stockPnL = totalRealizedPnL + (stockValue - holdingCost);
+  const ageInfo = mode === 'age75' ? { text: '75 歲 0 個月' } : getAgeInfo(round);
+
+  const titleEl = document.getElementById('resultTitle');
+  const closeBtn = document.getElementById('closeModalBtn');
+
+  if(mode === 'gameover'){
+    titleEl.textContent = '💀 GAME OVER｜銀行現金小於 0（強制結算）';
+    titleEl.style.color = '#c3483d';
+    if(closeBtn) closeBtn.style.display = 'none';
+  } else if(mode === 'age75'){
+    titleEl.textContent = '🎂 已滿 75 歲｜退休強制結算';
+    titleEl.style.color = '#172b4d';
+    if(closeBtn) closeBtn.style.display = 'none';
+  } else {
+    titleEl.textContent = stockPnL>=0 ? '🏁 提前手動結算｜投資獲利！' : '🏁 提前手動結算｜資產總覽';
+    titleEl.style.color = '#172b4d';
+    if(closeBtn) closeBtn.style.display = 'none';
+  }
+
+  const reasonPrefix = mode === 'gameover'
+    ? `於第 ${round} 回合（${ageInfo.text}）銀行現金跌破 0 元（${money(cash)}），資金周轉不靈觸發強制結算。`
+    : mode === 'age75'
+    ? `歷經 ${maxRounds} 回合，順利抵達 75 歲退休年齡並完成強制結算！`
+    : `於第 ${round} 回合（${ageInfo.text}）提前手動結算！`;
+
+  document.getElementById('resultSummary').textContent=`${reasonPrefix}期末總資產 ${money(total)}，股市投資損益 ${stockPnL>=0?'+':''}${money(stockPnL)}，擁有房屋 ${houses.length} 筆、車輛 ${cars.length} 筆，最終滿足感 ${Math.round(satisfaction)}%。`;
+  document.getElementById('finalGrid').innerHTML=`
+    <div><small>結算年齡 / 回合</small><strong>${ageInfo.text}（第 ${Math.min(round, maxRounds)} 回合）</strong></div>
+    <div><small>期末銀行餘額</small><strong style="color:${cash<0?'#c3483d':'#1d6f42'}">${money(cash)}</strong></div>
+    <div><small>期末股市資產</small><strong>${money(stockValue)}</strong></div>
+    <div><small>期末房地產</small><strong>${money(houseValue)}</strong></div>
+    <div><small>期末車輛資產</small><strong>${money(carValue)}</strong></div>
+    <div><small>未償還貸款</small><strong style="color:var(--loan)">-${money(getLoanBalance())}</strong></div>
+    <div><small>股市投資損益</small><strong style="color:${stockPnL>=0?'#c3483d':'#148353'}">${stockPnL>=0?'+':''}${money(stockPnL)}</strong></div>
+    <div><small>最終滿足感</small><strong style="color:var(--gold)">${Math.round(satisfaction)}%</strong></div>
+  `;
+  const entries=Object.entries(holdings);
+  let detail='';
+  if(entries.length===0 && houses.length===0 && cars.length===0){detail='<div class="hint">期末未持有任何資產。</div>';}
+  else{
+    detail=`<h4 style="margin:0 0 8px">期末資產明細</h4><table style="margin-bottom:14px;font-size:13px"><thead><tr><th>代號/名稱</th><th>類型</th><th>持股/數量</th><th>平均成本/買入價</th><th>現價/殘值</th><th>市值</th><th>損益/折舊</th><th>損益%</th></tr></thead><tbody>`;
+    entries.forEach(([t,h])=>{
+      const s=stocks.find(x=>x.t===t);
+      const price=s?s.currentPrice:0;
+      const mv=h.shares*price; const cost=h.cost; const pnlv=mv-cost; const pct=cost>0?pnlv/cost*100:0;
+      detail+=`<tr><td><strong>${t}</strong></td><td>股票</td><td>${h.shares}</td><td>${(cost/h.shares).toFixed(2)}</td><td>${price.toFixed(2)}</td><td>${Math.round(mv).toLocaleString()}</td><td class="${pnlv>=0?'rise':'fall'}">${pnlv>=0?'+':''}${Math.round(pnlv).toLocaleString()}</td><td class="${pnlv>=0?'rise':'fall'}">${pnlv>=0?'+':''}${pct.toFixed(2)}%</td></tr>`;
+    });
+    houses.forEach((h)=>{
+      const depRate = typeof h.depreciationRate === 'number' ? h.depreciationRate : (((h.price - h.currentValue) / h.price) * 100);
+      detail+=`<tr><td><strong>${h.name}</strong></td><td>房屋</td><td>1 筆</td><td>${money(h.price)}</td><td>${money(h.currentValue)}</td><td>${money(h.currentValue)}</td><td class="fall">折舊 ${depRate.toFixed(2)}%</td><td>-${depRate.toFixed(2)}%</td></tr>`;
+    });
+    cars.forEach((c)=>{
+      const depRate = typeof c.depreciationRate === 'number' ? c.depreciationRate : (((c.price - c.currentValue) / c.price) * 100);
+      detail+=`<tr><td><strong>${c.name}</strong></td><td>車輛</td><td>1 筆</td><td>${money(c.price)}</td><td>${money(c.currentValue)}</td><td>${money(c.currentValue)}</td><td class="fall">折舊 ${depRate.toFixed(1)}%</td><td>-${depRate.toFixed(1)}%</td></tr>`;
+    });
+    detail+=`</tbody></table>`;
+  }
+  document.getElementById('resultDetail').innerHTML=detail;
+  document.getElementById('overlay').style.display='grid';
+}
+
+function closeModal(){document.getElementById('overlay').style.display='none';}
+
+startGame();
+</script>
+</body>
+</html>
